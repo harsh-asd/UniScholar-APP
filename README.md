@@ -1,61 +1,55 @@
-﻿## Live Demo
-Scan the QR code below or visit [https://uni-scholar-app.vercel.app/](https://uni-scholar-app.vercel.app/) to access the live Web App and download the Android APK.
+# UniScholar-APP
 
-![UniScholar QR Code](uni_scholar_qr.png)
+Unified scholarship mobile and web platform built for Ministry of Tribal Affairs (MoTA) schemes (**Smart India Hackathon 2026 — PS 26238**).
 
-# ðŸŽ“ MoTA Unified Scholarship App (UniScholar)
+**Live web demo:** https://uni-scholar-app.vercel.app/#/welcome
 
-> **Solving Problem Statements 238 & 26239 (Ministry of Tribal Affairs)**
-> A unified, AI-enabled, mobile-first ecosystem for Scheduled Tribe (ST) students to seamlessly apply for, track, and manage all 5 MoTA scholarship schemes.
+> Note: The deployed Vercel web build runs in offline demo mode with mocked data so it can be explored without a live backend server.
 
-![MoTA App Banner](https://via.placeholder.com/1200x400.png?text=UniScholar+-+Ministry+of+Tribal+Affairs)
+## Features
 
-## ðŸŒŸ The Problem
-Currently, MoTA administers 5 disconnected scholarship schemes (Pre-Matric, Post-Matric, Top Class, NFST, NOS) across multiple portals (NSP, SFMP). Students struggle with repetitive data entry, lack of transparency, and disjointed DBT tracking. 
+- **Student Portal (Flutter):** Splash/Welcome flow, OTR registration, student login, dashboard, and scholarship application wizard.
+- **L1/L2 Admin Dashboard:** Pending application review and verification endpoints (`/api/admin/applications/pending`, `/api/admin/applications/:applicationId/verify`).
+- **Document Wallet & OTR API:** Simulated e-KYC (`POST /api/otr/step1-ekyc`, `/step2-verify`) and DigiLocker wallet endpoints (`GET /api/documents/sync-wallet`).
+- **Dual-Benefit Deduplication:** `checkSchemeEligibility` middleware blocks a second active/approved application for the same `otrId`.
+- **JAGO Chatbot:** In-app assistant widget (`frontend/lib/widgets/jago_chatbot.dart`) backed by `POST /api/chat/jago`.
 
-## ðŸ’¡ Our Solution
-We built a decoupled microservices architecture featuring a Flutter Mobile App for students and a Web Portal for Nodal Officers. 
+## Tech Stack
 
-### Key Features
-* ðŸ” **NSP OTR Architecture:** One-Time Registration using mock Aadhaar/Face-Auth flow. Students register once; the profile serves as a single source of truth.
-* ðŸ“‚ **DigiLocker Document Wallet:** Automated API fetching of Income, Caste, and Academic certificates. Zero manual uploads required.
-* ðŸ¤– **JAGO Chatbot Integration:** A context-aware conversational AI that reads the student's OTR ID and answers dynamically (e.g., *"Where is my money?"*).
-* ðŸš« **Smart Deduplication Engine:** Background middleware preventing a student from availing dual-benefits in the same academic year.
-* ðŸ›ï¸ **L1/L2 Admin Dashboard:** A responsive web interface for Institute and District nodal officers to approve applications and verify DigiLocker documents in one click.
+- **Frontend:** Flutter (Dart `>=3.0.0 <4.0.0`), `flutter_riverpod`, `go_router`, `dio`, `shared_preferences`, `url_launcher`
+- **Backend:** Node.js, Express 5 (`backend/src/index.js`), JWT (`jsonwebtoken`), `bcryptjs`, `cors`, `dotenv`
+- **Database:** SQLite via Prisma ORM (`backend/prisma/schema.prisma`, `provider = "sqlite"`)
 
-## ðŸ› ï¸ Tech Stack
-* **Frontend:** Flutter (Mobile App), Flutter Web (Admin Portal)
-* **Backend:** Node.js, Express.js
-* **Database:** PostgreSQL (Prisma ORM)
-* **AI/Integrations:** NLP Intent Matching (JAGO), mock DigiLocker OAuth, PFMS/DBT tracking.
+## My Contribution (Team HackOrbit)
 
-## ðŸš€ How to Run the End-to-End Demo
+Built as part of Team HackOrbit for SIH 2026 (PS 26238). Modules authored and integrated across mobile, web, and backend:
+- **Flutter client (`frontend/lib/`):** Navigation via `go_router`, Riverpod auth/settings providers, welcome/login/OTR registration screens, student dashboard, application wizard, L1/L2 admin dashboard, and GoI top bar widget.
+- **JAGO Chatbot widget (`frontend/lib/widgets/jago_chatbot.dart`):** Interactive in-app assistant UI with quick replies and backend chat endpoint integration.
+- **Express/Prisma backend (`backend/src/`, `backend/prisma/`):** REST routes for OTR onboarding, scheme eligibility, document wallet sync, chat, and admin verification; SQLite schema, `seed.js`, and `checkSchemeEligibility` deduplication middleware.
+- **Deployment builds:** Offline-ready Vercel web demo build and split-per-ABI Android APK packaging.
 
-**1. Clone and Setup**
-```bash
-git clone https://github.com/harsh-asd/UniScholar-APP.git
-cd UniScholar-APP
-```
+## Run Locally
 
-**2. Start Backend & Seed Database**
+### 1. Backend API (port `3000`)
+
 ```bash
 cd backend
 npm install
-npm run dev
-node prisma/seed.js # Seeds the DB with OTR profiles, L1/L2 Admins, and active applications
+# Create backend/.env with: JWT_SECRET=<your-local-secret> (and optional PORT=3000)
+npx prisma db push
+node prisma/seed.js
+node src/index.js
 ```
 
-**3. Run the Mobile App (Student View)**
+Verify the health check at `http://localhost:3000/health`.
+
+### 2. Frontend (Flutter Mobile / Web)
+
 ```bash
 cd frontend
 flutter pub get
-flutter run
+flutter run            # Mobile / emulator
+flutter run -d chrome  # Web
 ```
 
-**4. Run the Admin Portal (Officer View)**
-```bash
-cd frontend
-flutter run -d chrome # Opens the Admin Dashboard in a web browser
-```
-
-
+If connecting the Flutter app to your local backend, update `baseUrl` in `frontend/lib/services/api_client.dart` (currently set to a local LAN IP from device testing).
