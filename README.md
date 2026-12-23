@@ -4,6 +4,8 @@ Unified scholarship mobile and web platform built for Ministry of Tribal Affairs
 
 **Live web demo:** https://uni-scholar-app.vercel.app/#/welcome
 
+<img src="uni_scholar_qr.png" width="160" alt="UniScholar Live Demo QR" />
+
 > Note: The deployed Vercel web build runs in offline demo mode with mocked data so it can be explored without a live backend server.
 
 ## Features
